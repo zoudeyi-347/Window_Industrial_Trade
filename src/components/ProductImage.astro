@@ -1,0 +1,17 @@
+---
+interface Props {
+  image?: { src: string; alt: string };
+  card?: boolean;
+  eager?: boolean;
+}
+const { image, card = false, eager = false } = Astro.props;
+const base = image && '/media/' + image.src.slice('/images/products/'.length);
+---
+{image ? <img
+  src={base + '-480.webp'}
+  srcset={base + '-480.webp 480w, ' + base + '-1280.webp 1280w'}
+  sizes={card ? '(min-width: 850px) 25vw, 92vw' : '(min-width: 1200px) 76rem, 92vw'}
+  alt={image.alt}
+  loading={eager ? 'eager' : 'lazy'}
+  decoding="async"
+/> : <div class="image-placeholder">Product image pending supplier confirmation</div>}

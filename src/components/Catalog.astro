@@ -1,0 +1,8 @@
+---
+import ProductImage from './ProductImage.astro';
+import {catalog,subcategories,productUrl,type Product} from '../lib/catalog';
+const {categories}=await catalog();
+const {items,showCategories=false}=Astro.props as {items?:Product[],showCategories?:boolean};
+---
+{showCategories&&<div class="gridcards">{categories.map(c=><a class="card" href={'/products/'+c.data.slug+'/'}><h3>{c.data.name}</h3><p>{c.data.summary}</p><b>Explore category →</b></a>)}</div>}
+{items&&(items.length?<div class="gridcards">{items.map(p=>{const c=categories.find(c=>c.data.categoryId===p.data.categoryId)!;const img=p.data.images.find(i=>i.isPrimary) ?? p.data.images[0];return <a class="card" data-id={p.data.productId} data-category={c.data.categoryId} data-subcategory={p.data.subcategoryId} data-product={[p.data.productId,p.data.name,p.data.summary,c.data.name,subcategories[p.data.subcategoryId ?? '']?.name].join(' ')} href={productUrl(p,c.data.slug)}><ProductImage image={img} card/><small>{c.data.name}</small><h3>{p.data.name}</h3><p>{p.data.summary}</p><b>View details →</b></a>})}</div>:<aside class="panel"><h3>Product records are under review</h3><p>Explore the machinery groups or prepare a brief with your material, operation and production requirements.</p><a href="/request-quote/">Prepare an equipment brief →</a></aside>)}

@@ -1,0 +1,73 @@
+---
+import { render } from 'astro:content';
+import ProductImage from '../../../components/ProductImage.astro';
+import Layout from '../../../components/Layout.astro';
+import Catalog from '../../../components/Catalog.astro';
+import { catalog } from '../../../lib/catalog';
+
+export async function getStaticPaths() {
+  const { products, categories } = await catalog();
+  return products.map(product => {
+    const category = categories.find(c => c.data.categoryId === product.data.categoryId)!;
+    return {
+      params: { category: category.data.slug, slug: product.data.slug },
+      props: { product, category },
+    };
+  });
+}
+
+const { product, category } = Astro.props;
+const data = product.data;
+const { Content } = await render(product);
+const { products } = await catalog();
+const related = products.filter(p => p.id !== product.id).sort(({data:a}, {data:b}) =>
+  Number(Boolean(data.subcategoryId && b.subcategoryId === data.subcategoryId)) - Number(Boolean(data.subcategoryId && a.subcategoryId === data.subcategoryId)) ||
+  Number(b.categoryId === data.categoryId) - Number(a.categoryId === data.categoryId) ||
+  Number(b.featured) - Number(a.featured) || b.featuredWeight - a.featuredWeight ||
+  a.productId.localeCompare(b.productId)
+).slice(0, 3);
+const images = [...data.images].sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary));
+const specifications = data.specifications.filter(s => s.verified);
+const sections = [
+  { title: 'Applications', items: data.applications },
+  { title: 'Optional configurations', items: data.customizationOptions },
+];
+const rfq = '/request-quote/?productId=' + encodeURIComponent(data.productId);
+---
+<Layout
+  title={data.seo.title ?? data.name}
+  description={data.seo.description ?? data.summary}
+  image={images[0]?.src}
+  crumbs={[
+    ['Machinery', '/products/'],
+    [category.data.name, '/products/' + category.data.slug + '/'],
+    [data.name, Astro.url.pathname],
+  ]}
+  schema={data.verificationStatus === 'supplier_verified' ? {
+    '@type': 'Product',
+    name: data.name,
+    description: data.summary,
+    image: images.map(i => new URL(i.src, Astro.site).href),
+  } : undefined}
+>
+  <h1>{data.name}</h1>
+  <small>{data.productId} {data.model} · {data.verificationStatus === 'supplier_verified' ? 'Supplier verified' : 'Pending supplier verification'}</small>
+  <p>{data.summary}</p>
+  <a class="button" href={rfq}>Request a quote ↗</a>
+  <div class="gridcards">{!images.length && <ProductImage/>}{images.map((image, index) => <ProductImage image={image} eager={index === 0}/>)}</div>
+  <h2>Specifications</h2>
+  {specifications.length ? (
+    <table><tbody>{specifications.map(s => (
+      <tr><th scope="row">{s.label}</th><td>{s.value} {s.unit}</td></tr>
+    ))}</tbody></table>
+  ) : <p>Technical specifications are pending supplier confirmation.</p>}
+  {sections.map(section => section.items.length > 0 && (
+    <section>
+      <h2>{section.title}</h2>
+      <ul>{section.items.map(item => <li>{item}</li>)}</ul>
+    </section>
+  ))}
+  <Content/>
+  {related.length > 0 && <section><h2>Related machinery</h2><Catalog items={related}/></section>}
+  <p><a href={rfq}>Prepare a quote request for {data.name} →</a></p>
+</Layout>

@@ -1,0 +1,10 @@
+---
+import Layout from '../../../components/Layout.astro';
+import SubcategoryLinks from '../../../components/SubcategoryLinks.astro';
+import Catalog from '../../../components/Catalog.astro';
+import {catalog} from '../../../lib/catalog';
+import {render} from 'astro:content';
+export async function getStaticPaths(){const {categories,products}=await catalog();return categories.map(c=>({params:{category:c.data.slug},props:{c,items:products.filter(p=>p.data.categoryId===c.data.categoryId)}}))}
+const {c,items}=Astro.props;const {Content}=await render(c);
+---
+<Layout title={c.data.seo.title??c.data.name} description={c.data.seo.description??c.data.summary} crumbs={[['Machinery','/products/'],[c.data.name,Astro.url.pathname]]}><h1>{c.data.name}</h1><p>{c.data.summary}</p><Content/><h2>Subcategories</h2><SubcategoryLinks categoryId={c.data.categoryId} products={items}/><h2>Equipment catalog ({items.length})</h2><Catalog items={items}/></Layout>

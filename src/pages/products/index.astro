@@ -1,0 +1,50 @@
+---
+import Layout from '../../components/Layout.astro';
+import Catalog from '../../components/Catalog.astro';
+import {catalog,subcategories} from '../../lib/catalog';
+const {products,categories}=await catalog();
+---
+<Layout title="Machinery directory" description="Browse equipment by machinery group or search the catalog by process and material." crumbs={[['Machinery','/products/']]}>
+  <h1>Machinery directory</h1><Catalog showCategories/>
+  <h2>Product catalog</h2>
+  <form id="filters" class="panel">
+    <label>Search products<input name="q" type="search" placeholder="Name, catalog ID or process"/></label>
+    <label>Category<select name="category"><option value="">All categories</option>{categories.map(c=><option value={c.data.categoryId}>{c.data.name}</option>)}</select></label>
+    <label>Subcategory<select name="subcategory" disabled><option value="">All subcategories</option>{Object.entries(subcategories).map(([id,s])=><option value={id} data-category={s.categoryId}>{s.name}</option>)}</select></label>
+    <button type="reset" class="button">Reset filters</button>
+  </form>
+  <p id="count" role="status">{products.length} products</p><Catalog items={products}/>
+  <p id="empty" hidden>No matching equipment. Reset the filters or try a broader search.</p>
+</Layout>
+<script>
+const form=document.querySelector<HTMLFormElement>('#filters')!;
+const search=form.querySelector('input')!;
+const [category,sub]=form.querySelectorAll('select');
+const cards=Array.from(document.querySelectorAll<HTMLElement>('[data-product]'));
+function update(){
+  sub.disabled=!category.value;
+  for(const option of Array.from(sub.options).slice(1)){
+    option.hidden=option.dataset.category!==category.value;
+    option.disabled=option.hidden;
+    if(option.selected && option.hidden) sub.value='';
+  }
+  const term=search.value.trim().toLowerCase();
+  let count=0;
+  for(const card of cards){
+    card.hidden=!(card.dataset.product!.toLowerCase().includes(term) &&
+      (!category.value || card.dataset.category===category.value) &&
+      (!sub.value || card.dataset.subcategory===sub.value));
+    if(!card.hidden) count++;
+  }
+  document.querySelector('#count')!.textContent=count+(count===1?' product':' products');
+  document.querySelector<HTMLElement>('#empty')!.hidden=count>0 || !cards.length;
+}
+const params=new URLSearchParams(location.search);
+category.value=params.get('category')??'';
+sub.value=params.get('subcategory')??'';
+search.value=params.get('q')??'';
+update();
+form.addEventListener('input',update);
+form.addEventListener('submit',event=>event.preventDefault());
+form.addEventListener('reset',()=>{history.replaceState(null,'',location.pathname);queueMicrotask(update)});
+</script>

@@ -1,0 +1,17 @@
+---
+import Layout from '../components/Layout.astro';
+import {catalog} from '../lib/catalog';
+const {products}=await catalog();
+---
+<Layout title="Request a quote" description="Prepare a machinery inquiry and validate it locally in the offline RFQ demo." crumbs={[['Request a quote','/request-quote/']]}><h1>Request a quote</h1><p>Local demo · Use fictional contact details. Your inquiry stays in this browser tab.</p><form class="panel" id="rfq"><fieldset disabled><legend>Buyer details</legend><div class="grid gap-x-5 sm:grid-cols-2">{[['name','Name'],['company','Company'],['email','Email'],['country','Country']].map(([id,label])=><label>{label}<input name={id} required type={id==='email'?'email':'text'}/></label>)}</div><label>Product (optional)<select name="productId"><option value="">General equipment inquiry</option>{products.map(p=><option value={p.data.productId}>{p.data.name} · {p.data.productId}</option>)}</select></label><label>Quantity (optional)<input name="quantity" type="number" min="1" step="1"/></label><label>Equipment requirements<textarea name="message" rows="4" required></textarea></label><label><input name="consent" type="checkbox" required/> I consent to local validation of these demo details.</label><button class="button">Validate inquiry</button></fieldset><noscript>Enable JavaScript for local validation.</noscript><p role="status" id="result"></p></form></Layout>
+<script>
+import {demo} from '../lib/rfq';
+const form=document.querySelector<HTMLFormElement>('#rfq')!;
+const select=form.querySelector('select')!, id=new URLSearchParams(location.search).get('productId');
+if(id&&Array.from(select.options).some(o=>o.value===id))select.value=id;
+form.onsubmit=e=>{
+ e.preventDefault();const data=new FormData(form),field=(key:string)=>String(data.get(key)??'');
+ document.querySelector('#result')!.textContent=demo.submit({name:field('name'),company:field('company'),country:field('country'),email:field('email'),productId:select.value,quantity:field('quantity'),message:field('message'),consent:data.has('consent')}).message;
+};
+form.querySelector('fieldset')!.disabled=false;
+</script>

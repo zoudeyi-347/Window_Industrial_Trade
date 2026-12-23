@@ -1,0 +1,8 @@
+---
+import Layout from '../../components/Layout.astro';
+import {sections,articles} from '../../lib/editorial';
+import {render} from 'astro:content';
+export async function getStaticPaths(){return (await Promise.all((['solutions','blog'] as const).map(async section=>(await articles(section)).map(e=>({params:{section,slug:e.data.slug},props:{section,e}}))))).flat()}
+const {section,e}=Astro.props,{Content}=await render(e);
+---
+<Layout title={e.data.seo.title??e.data.title} description={e.data.seo.description??e.data.summary} crumbs={[[sections[section],'/'+section+'/'],[e.data.title,Astro.url.pathname]]}><article><h1>{e.data.title}</h1><p>{e.data.summary}</p><Content/></article></Layout>

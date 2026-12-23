@@ -1,0 +1,45 @@
+PVC-CUT:
+  name: Cutting Equipment
+  categoryId: pvc-window-machinery
+PVC-WLD:
+  name: Welding & Corner Cleaning
+  categoryId: pvc-window-machinery
+PVC-MIL:
+  name: Milling & Assembly
+  categoryId: pvc-window-machinery
+ALU-CUT:
+  name: Cutting Equipment
+  categoryId: aluminum-window-machinery
+ALU-MIL:
+  name: End Milling & Tenon Milling
+  categoryId: aluminum-window-machinery
+ALU-PDR:
+  name: Punching, Drilling & Milling
+  categoryId: aluminum-window-machinery
+ALU-CNC:
+  name: CNC Processing & Forming
+  categoryId: aluminum-window-machinery
+ALU-CRM:
+  name: Corner Crimping
+  categoryId: aluminum-window-machinery
+GLS-CUT:
+  name: Glass Handling, Storage & Cutting
+  categoryId: glass-processing-machinery
+GLS-EDG:
+  name: Straight Edge & Bevel Grinding
+  categoryId: glass-processing-machinery
+GLS-GRD:
+  name: Irregular Shape & Auxiliary Grinding
+  categoryId: glass-processing-machinery
+GLS-DRW:
+  name: Drilling & Washing
+  categoryId: glass-processing-machinery
+GLS-IGL:
+  name: Insulating Glass Production & Sealing
+  categoryId: glass-processing-machinery
+GLS-SPC:
+  name: Aluminum Spacer & Desiccant Equipment
+  categoryId: glass-processing-machinery
+GLS-SRF:
+  name: Laminating, Tempering & Surface Processing
+  categoryId: glass-processing-machinery

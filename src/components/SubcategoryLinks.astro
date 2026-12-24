@@ -1,7 +1,8 @@
 ---
+import { sitePath } from '../lib/site-path';
 import {subcategories,type Product} from '../lib/catalog';
 interface Props {categoryId:string; products:Product[]}
 const {categoryId,products}=Astro.props;
 const groups=Object.entries(subcategories).filter(([,s])=>s.categoryId===categoryId);
 ---
-<ul class="group-links">{groups.map(([id,s])=><li><a href={'/products/?'+new URLSearchParams({category:categoryId,subcategory:id})}>{s.name} ({products.filter(p=>p.data.subcategoryId===id).length})</a></li>)}</ul>
+<ul class="group-links">{groups.map(([id,s])=><li><a href={sitePath('/products/?'+new URLSearchParams({category:categoryId,subcategory:id}))}>{s.name} ({products.filter(p=>p.data.subcategoryId===id).length})</a></li>)}</ul>

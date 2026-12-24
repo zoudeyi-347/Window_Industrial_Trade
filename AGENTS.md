@@ -6,7 +6,8 @@ Build and maintain the **offline-first Astro B2B industrial machinery website** 
 ## Current phase boundary — STRICT
 - **Phase 1 only:** local website, Markdown CMS, static build, SEO scaffolding, RFQ demo, tests and documentation.
 - **DO NOT** create GitHub remote repositories, push commits, configure Cloudflare, use production secrets, buy domains, deploy, call production APIs, or claim a live inquiry was sent.
-- Future GitHub/Cloudflare work belongs in `docs/FUTURE_GITHUB_CLOUDFLARE.md` only.
+- **Approved GitHub Pages exception:** The user authorized using the existing public repository `zoudeyi-347/Window_Industrial_Trade` to publish the static site. This permits pushing the Pages changes to `main`, enabling Pages with GitHub Actions, and verifying the deployment. Other Phase 1 restrictions still apply.
+- Other future GitHub/Cloudflare work belongs in `docs/FUTURE_GITHUB_CLOUDFLARE.md` only.
 
 ## Non-negotiable rules
 1. Astro + TypeScript + Tailwind; static-first; minimize JavaScript shipped to clients.

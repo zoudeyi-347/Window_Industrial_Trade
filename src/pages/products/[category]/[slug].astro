@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../../../lib/site-path';
 import { render } from 'astro:content';
 import ProductImage from '../../../components/ProductImage.astro';
 import Layout from '../../../components/Layout.astro';
@@ -32,7 +33,7 @@ const sections = [
   { title: 'Applications', items: data.applications },
   { title: 'Optional configurations', items: data.customizationOptions },
 ];
-const rfq = '/request-quote/?productId=' + encodeURIComponent(data.productId);
+const rfq = sitePath('/request-quote/?productId=' + encodeURIComponent(data.productId));
 ---
 <Layout
   title={data.seo.title ?? data.name}
@@ -47,7 +48,7 @@ const rfq = '/request-quote/?productId=' + encodeURIComponent(data.productId);
     '@type': 'Product',
     name: data.name,
     description: data.summary,
-    image: images.map(i => new URL(i.src, Astro.site).href),
+    image: images.map(i => new URL(sitePath(i.src), Astro.site).href),
   } : undefined}
 >
   <h1>{data.name}</h1>

@@ -13,4 +13,4 @@ Collect profile drawings and joint details. List the operations each frame requi
 
 ## Define the handoffs
 
-Record floor space, utilities and handling constraints. Include these details in your [equipment brief](/request-quote/).
+Record floor space, utilities and handling constraints. Include these details in your [equipment brief](../../request-quote/).

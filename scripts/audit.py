@@ -14,6 +14,9 @@ demo = parser.parse_args().demo
 root = Path('dist-demo' if demo else 'dist')
 assert root.is_dir(), root
 origin = os.getenv('PUBLIC_SITE_URL', 'http://localhost:4321').rstrip('/')
+base = urlsplit(origin).path
+
+
 class Page(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -50,17 +53,19 @@ for file in root.rglob('*.html'):
     assert json.loads(page.contents['json'])['@graph'], file
     for tag, attrs in page.tags:
         if tag=='img':
-            assert attrs.get('alt') or attrs.get('src')=='/mark.svg', file
+            assert attrs.get('alt') or attrs.get('src') == base + '/mark.svg', file
         value = attrs.get('src') or attrs.get('href')
         if not value or value.startswith('#') or attrs.get('rel')=='canonical':
             continue
         url = urlsplit(urljoin(origin+path,value))
         if url.netloc!=urlsplit(origin).netloc:
             continue
-        target = root / url.path.lstrip('/')
+        assert url.path.startswith(base + '/'), (file, value)
+        local_path = url.path.removeprefix(base)
+        target = root / local_path.lstrip('/')
         assert target.is_file() or (target/'index.html').is_file(), (file,value)
         if tag=='a':
-            pages[path].add(url.path)
+            pages[path].add(local_path)
 reachable = {'/'}
 for _ in pages:
     reachable |= set().union(*(pages.get(p,set()) for p in reachable))

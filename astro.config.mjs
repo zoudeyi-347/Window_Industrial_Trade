@@ -13,6 +13,7 @@ if (demo && (!['http:', 'https:'].includes(origin.protocol) ||
 }
 export default defineConfig({
   site,
+  base: origin.pathname,
   outDir: demo ? './dist-demo' : './dist',
   trailingSlash: 'always',
   integrations: demo ? [] : [sitemap({filter: url => !/\/(404|privacy-policy|request-quote)\/?$/.test(new URL(url).pathname)})],

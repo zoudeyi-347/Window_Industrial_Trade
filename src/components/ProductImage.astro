@@ -1,11 +1,12 @@
 ---
+import { sitePath } from '../lib/site-path';
 interface Props {
   image?: { src: string; alt: string };
   card?: boolean;
   eager?: boolean;
 }
 const { image, card = false, eager = false } = Astro.props;
-const base = image && '/media/' + image.src.slice('/images/products/'.length);
+const base = image && sitePath('/media/' + image.src.slice('/images/products/'.length));
 ---
 {image ? <img
   src={base + '-480.webp'}

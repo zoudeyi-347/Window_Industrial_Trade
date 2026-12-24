@@ -25,3 +25,7 @@ These steps require a separately authorized production phase.
 - Set retention, access control, deletion and backup procedures. Test restore, duplicate submission, challenge failure, mail outage and recovery in staging.
 - Obtain privacy and analytics approval before enabling measurement. Count a lead only after server acceptance. Test the complete flow with designated test recipients before releasing.
 - Rehearse rollback to the previous static and Worker versions with compatible database migrations. Assign an incident owner, alerts and a procedure to suspend submissions during outages.
+
+## GitHub Pages 静态托管
+
+获准开启远端发布后，将现有仓库的 Pages 发布来源设为 GitHub Actions。对 `main` 的 PR 运行校验，推送到 `main` 或手动运行工作流会在校验通过后发布 `dist/`。页面保留 noindex，RFQ 仅执行浏览器本地校验。部署任务使用 GitHub Actions 内置权限，工作流无需配置 PAT。

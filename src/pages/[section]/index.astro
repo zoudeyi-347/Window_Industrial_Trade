@@ -1,7 +1,8 @@
 ---
+import { sitePath } from '../../lib/site-path';
 import Layout from '../../components/Layout.astro';
 import {sections,articles} from '../../lib/editorial';
 export function getStaticPaths(){return (['solutions','blog'] as const).map(section=>({params:{section},props:{section}}))}
 const {section}=Astro.props,label=sections[section],entries=await articles(section);
 ---
-<Layout title={label} description={'Browse '+label.toLowerCase()+' for machinery procurement and production planning.'} crumbs={[[label,Astro.url.pathname]]}><h1>{label}</h1><div class="gridcards">{entries.map(e=><a class="card" href={'/'+section+'/'+e.data.slug+'/'}><h3>{e.data.title}</h3><p>{e.data.summary}</p><b>Read guide →</b></a>)}</div></Layout>
+<Layout title={label} description={'Browse '+label.toLowerCase()+' for machinery procurement and production planning.'} crumbs={[[label,Astro.url.pathname]]}><h1>{label}</h1><div class="gridcards">{entries.map(e=><a class="card" href={sitePath('/'+section+'/'+e.data.slug+'/')}><h3>{e.data.title}</h3><p>{e.data.summary}</p><b>Read guide →</b></a>)}</div></Layout>
